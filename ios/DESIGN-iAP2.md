@@ -109,6 +109,11 @@ does that in the QNX SDP 6.5.0 Docker image, which each developer makes from the
 [tom-pryor/qnx650-docker](https://github.com/tom-pryor/qnx650-docker); the probe uses the bare `ntoarmv7-gcc`,
 which needs no QNX license. It has never run on a car.
 
+`acpprobe.sh` is the same probe as a shell script, for a head unit when no QNX compiler is at hand: it needs only
+`dd` and `od` or `hexdump` there. It reads the certificate's first page only, and a failure may be the shell's and
+not the chip's; a pass is a pass. Its self-test passes under bash, ksh93 and dash on a Mac. Not run on a head
+unit, whose shell is another ksh.
+
 ### Stage 2: the serial channel (not written)
 
 Gets a Bluetooth serial channel to the paired iPhone's iAP2 service from the car's Bluetooth service, logs what

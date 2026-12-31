@@ -17,7 +17,8 @@ and in the iOS Simulator. Nothing has run on a car. No route to a car exists yet
 
 Each answers a question that decides a route. None changes the head unit.
 
-1. Build `acpprobe` (`tools/iap2probe/build.sh`) and run it three times: CarPlay program stopped, running idle, in a
+1. Run `tools/iap2probe/acpprobe.sh` on the head unit (or build `acpprobe` with `build.sh` where there is a
+   QNX image; the SDP 6.5.0 installer is not to be had from QNX Everywhere, which is for 8.x) three times: CarPlay program stopped, running idle, in a
    session. Tells whether the agent could use the Apple chip.
 2. With CarPlay idle, check from the iPhone whether the car's Wi-Fi stays joined and what answers on it. Tells
    whether a TCP link has anything to travel over when CarPlay is not in use.
