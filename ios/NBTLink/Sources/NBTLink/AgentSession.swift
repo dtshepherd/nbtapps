@@ -53,6 +53,9 @@ public final class AgentSession: PeerHandler, @unchecked Sendable {
 
     private let serial: Bool
 
+    /// What the agent may fetch from this phone on this link: the packages of the plan in hand.
+    public let blobs = BlobServer()
+
     public init(link: Link) {
         kind = link.kind
         serial = link.kind == LinkKind.serial
@@ -149,8 +152,9 @@ public final class AgentSession: PeerHandler, @unchecked Sendable {
     public func onRequest(peer: Peer, id: Int64, method: String, params: JSONObject) async {
         switch method {
         case "ping": try? await peer.respond(id: id, result: JSONObject())
-        // blob.fetch is how the agent takes a package from the phone: installing is not in this port yet.
-        default: try? await peer.respondError(id: id, code: "unsupported", message: "this phone app answers ping only")
+        // How the agent takes a package from the phone during a job.
+        case "blob.fetch": await blobs.fetch(peer: peer, id: id, params: params)
+        default: try? await peer.respondError(id: id, code: "unsupported", message: "this phone app answers ping and blob.fetch only")
         }
     }
 
@@ -168,6 +172,10 @@ public final class AgentSession: PeerHandler, @unchecked Sendable {
             await peer.close(AgentSession.closingText(reason))
         // A channel's events, in their places among its messages. One for a channel that is not open is dropped: a
         // close and a credit can cross.
+        case "files.error":
+            if let stream = params["stream"]?.int, stream >= 1, stream <= 65_535 {
+                await peer.failStream(Int(stream), code: params["code"]?.string ?? "io-error", message: params["message"]?.string ?? "")
+            }
         case "channel.credit": await channel()?.onCredit(params["messages"]?.int ?? 0)
         case "channel.close": await channel()?.onClosed(reason: params["reason"]?.string ?? "")
         case "channel.paused": for sink in await peer.openChannels() { await sink.onPaused(true) }

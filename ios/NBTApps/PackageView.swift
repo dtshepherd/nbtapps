@@ -8,11 +8,21 @@ import SwiftUI
 struct PackageView: View {
     let connection: HeadUnitConnection
     let package: InstalledPackage
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmRemove = false
     @State private var channelName = ""
     @State private var open: AgentChannel?
     @State private var switchState: ChannelSwitch?
     @State private var problem: String?
     @State private var busy = false
+
+    private func remove(deleteData: Bool) {
+        Task {
+            await connection.prepareRemove(package, deleteData: deleteData)
+            // The plan is shown, and the job then runs, on the head unit's own screen.
+            dismiss()
+        }
+    }
 
     var body: some View {
         Form {
@@ -20,6 +30,21 @@ struct PackageView: View {
                 LabeledContent("Id", value: package.id)
                 LabeledContent("Version", value: package.version)
                 if !package.flags.isEmpty { LabeledContent("Flags", value: package.flags.joined(separator: ", ")) }
+            }
+            Section {
+                if package.hasSettings {
+                    NavigationLink("Settings") { SettingsView(connection: connection, packageId: package.id, title: package.name) }
+                }
+                NavigationLink("Logs") {
+                    LogsView(connection: connection, packageId: package.id, packageName: package.name, packageVersion: package.version)
+                }
+                if package.id != agentPackageId {
+                    Button("Remove", role: .destructive) { confirmRemove = true }.disabled(connection.jobRunning)
+                }
+            }
+            .confirmationDialog("Remove \(package.name)?", isPresented: $confirmRemove, titleVisibility: .visible) {
+                Button("Remove and delete its data", role: .destructive) { remove(deleteData: true) }
+                Button("Remove, keep its data") { remove(deleteData: false) }
             }
             Section {
                 TextField("Channel name", text: $channelName)

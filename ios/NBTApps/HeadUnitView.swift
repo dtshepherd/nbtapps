@@ -6,6 +6,8 @@ import SwiftUI
 /// One head unit: its link, the pairing code when the agent wants one, and what the agent then tells.
 struct HeadUnitView: View {
     @Bindable var connection: HeadUnitConnection
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     @State private var code = ""
     @FocusState private var codeFocused: Bool
 
@@ -64,6 +66,13 @@ struct HeadUnitView: View {
                         }
                     }
                 }
+                if let job = connection.job {
+                    JobSection(connection: connection, job: job)
+                }
+                Section {
+                    NavigationLink("Catalogue") { CatalogueView(connection: connection, library: model.library) }
+                    NavigationLink("Head unit tools") { HeadUnitToolsView(connection: connection) }
+                }
                 Section("Installed") {
                     if connection.packages.isEmpty {
                         Text("Nothing is installed").foregroundStyle(.secondary)
@@ -95,6 +104,10 @@ struct HeadUnitView: View {
         .navigationTitle(connection.title)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await connection.refresh() }
+        .sheet(item: $connection.pending) { pending in PlanSheet(connection: connection, pending: pending) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await connection.cameToFront() } }
+        }
         .task { await connection.connect() }
     }
 

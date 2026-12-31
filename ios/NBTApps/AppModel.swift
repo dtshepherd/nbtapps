@@ -23,6 +23,8 @@ struct SavedHeadUnit: Codable, Identifiable, Hashable {
 final class AppModel {
     private(set) var headUnits: [SavedHeadUnit] = []
     let keys: PairingKeys = KeychainPairingKeys()
+    /// The catalogue and the packages this phone has downloaded.
+    let library = Library()
 
     /// 32 hex characters, made from 16 random bytes the first time the app runs and kept from then on: how a head unit
     /// recognises this phone across links.

@@ -35,7 +35,7 @@ public struct AgentProofError: Error, LocalizedError {
 }
 
 /// The requests a phone makes of the agent, over a `Peer`. It mirrors the Android app's `AgentClient`, as far as this
-/// port goes: the greeting, pairing and `auth`, what is installed, and channels. Installing is not here yet.
+/// port goes: the greeting, pairing and `auth`, what is installed, and channels. `AgentRequests.swift` has the rest.
 public final class AgentClient: Sendable {
     public let peer: Peer
     private let offeredFrame: Int
