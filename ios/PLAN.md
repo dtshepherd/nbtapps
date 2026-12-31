@@ -14,8 +14,10 @@ and in the iOS Simulator. Nothing has run on a car. No route to a car exists yet
 - **The chip probe as a shell script** (`acpprobe.sh`), in case the compiled one will not start.
 - **`tools/iap2probe/car-run.sh`**: one run on the car over an open SSH socket, output kept in `build/`.
 
-Not ready: building the agent for the head unit. That goes through `qcc`, which needs a license file
-(`QNX_LICENSE_DIR`, see `headunit/README.md`).
+- **The agent, built for the head unit** with `qcc` (`make agent` in the image, a license folder mounted);
+  `make agent-check` passes. Not run on a head unit.
+- **A test agent for one SSH session** (`tools/car-agent/`): the agent with its bench's TCP link, started from
+  RAM and reached through the SSH connection. Not run on a car.
 
 ## The first session at the car
 
@@ -36,7 +38,10 @@ battery tender. The probe writes to RAM on the head unit only and changes nothin
 3. While SSH is open, with CarPlay idle: on the iPhone, does the dongle's Wi-Fi stay joined, and what address
    does the phone have? On the head unit: which interfaces and listeners are there (`ifconfig`, `netstat -an`)?
    Tells whether a TCP link has anything to travel over when CarPlay is not in use.
-4. Reboot the head unit to close SSH, and close the socket (`ssh -S /tmp/nbt.sock -O exit $HOST`).
+4. Optional, and only once the agent on this car is decided (below): `sh tools/car-agent/car-agent.sh start`,
+   then `pair`, and connect the app in the simulator to 127.0.0.1:7144. `stop` when done. Install nothing
+   through it: a package's scripts run for real.
+5. Reboot the head unit to close SSH, and close the socket (`ssh -S /tmp/nbt.sock -O exit $HOST`).
 
 ## A decision before the app can meet the car
 
