@@ -104,9 +104,10 @@ acpprobe --self-test     # anywhere: runs against a stand-in for the chip
 Run it three times on the car: with nothing running, with the CarPlay program running but no session, and during
 a CarPlay session. Record the output and, on a failure, which programs were running (`pidin`).
 
-State: the self-test passes on a Mac. **It has not been built for the head unit**: that needs the QNX SDP 6.5.0
-(the repository's `qnx650-sdk` Docker image; `ntoarmv7-gcc -o acpprobe acpprobe.c` is the whole build), which
-was not on the machine this was written on. It has never run on a car.
+State: the self-test passes on a Mac. **It has not been built for the head unit yet.** `tools/iap2probe/build.sh`
+does that in the QNX SDP 6.5.0 Docker image, which each developer makes from their own SDP installer with
+[tom-pryor/qnx650-docker](https://github.com/tom-pryor/qnx650-docker); the probe uses the bare `ntoarmv7-gcc`,
+which needs no QNX license. It has never run on a car.
 
 ### Stage 2: the serial channel (not written)
 

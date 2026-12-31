@@ -285,7 +285,8 @@ struct HeadUnitToolsView: View {
                     Toggle("Start the agent with the car", isOn: Binding(get: { autostart.on }, set: { on in Task { await setAutostart(on) } }))
                         .disabled(!autostart.available)
                     if !autostart.available {
-                        Text(autostart.needsId.map { "Needs \($0) \(autostart.needsVersion ?? "")." } ?? (autostart.reason ?? "Not available on this head unit."))
+                        Text(autostart.needsId.map { "Needs \($0) \(autostart.needsVersion ?? "")." } ?? (autostart.reason == "no-launcher" ? "The NBTApp iDrive plugin, which starts the agent, isn't installed."
+                                : autostart.reason.map { "Not available on this head unit (\($0))." } ?? "Not available on this head unit."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else {

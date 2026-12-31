@@ -7,14 +7,17 @@ and in the iOS Simulator. Nothing has run on a car. No route to a car exists yet
 
 1. **Hear from the maintainer** on issue 41: which route they would take changes in the agent for
    (`DESIGN-TCP.md`, `DESIGN-iAP2.md`), and whether an `ios/` folder is welcome upstream.
-2. **A QNX toolchain.** Nothing here can be built for the head unit without the QNX SDP 6.5.0 image the
-   repository's `build.sh` expects (`qnx650-sdk`) and a license file. Find out whether one is at hand.
+2. **A QNX toolchain.** The image `build.sh` expects (`qnx650-sdk`) is made with
+   [tom-pryor/qnx650-docker](https://github.com/tom-pryor/qnx650-docker) from the QNX SDP 6.5.0 installer ISO,
+   which each developer supplies. `acpprobe` needs the image only; agent changes built with `qcc` also need a
+   license file, made from a key with that repository's `make-license.sh`. Docker on an Apple silicon Mac runs
+   the image's 32-bit x86 tools under emulation (a plain 32-bit container was seen to run; the SDP itself was not).
 
 ## On the car, cheap, in this order
 
 Each answers a question that decides a route. None changes the head unit.
 
-1. Build `tools/iap2probe/acpprobe.c` and run it three times: CarPlay program stopped, running idle, in a
+1. Build `acpprobe` (`tools/iap2probe/build.sh`) and run it three times: CarPlay program stopped, running idle, in a
    session. Tells whether the agent could use the Apple chip.
 2. With CarPlay idle, check from the iPhone whether the car's Wi-Fi stays joined and what answers on it. Tells
    whether a TCP link has anything to travel over when CarPlay is not in use.
