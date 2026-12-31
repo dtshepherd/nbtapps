@@ -114,6 +114,9 @@ which needs no QNX license. It has never run on a car.
 not the chip's; a pass is a pass. Its self-test passes under bash, ksh93 and dash on a Mac. Not run on a head
 unit, whose shell is another ksh.
 
+The compiled probe builds with `build.sh` (a 32-bit ARM QNX program, 7.5 kB, needing only `libc.so.3`), and
+`car-run.sh` runs either on the car over an open SSH socket. See `PLAN.md`.
+
 ### Stage 2: the serial channel (not written)
 
 Gets a Bluetooth serial channel to the paired iPhone's iAP2 service from the car's Bluetooth service, logs what
